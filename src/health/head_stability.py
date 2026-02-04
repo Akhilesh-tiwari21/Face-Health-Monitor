@@ -1,5 +1,4 @@
 import math
-
 class HeadStabilityAnalyzer:
     def __init__(self):
         self.prev_point = None

@@ -1,13 +1,8 @@
 class FatigueDetector:
-    def __init__(self):
-        self.low_ear_duration = 0
-        self.EAR_THRESHOLD = 0.20
-        self.FRAME_LIMIT = 120  # ~4 sec
+    def __init__(self, blink_threshold=20):
+        self.blink_threshold = blink_threshold
 
-    def update(self, ear):
-        if ear < self.EAR_THRESHOLD:
-            self.low_ear_duration += 1
-        else:
-            self.low_ear_duration = 0
-
-        return self.low_ear_duration > self.FRAME_LIMIT
+    def update(self, avg_ear):
+        if avg_ear < 0.21:
+            return "High"
+        return "Normal"

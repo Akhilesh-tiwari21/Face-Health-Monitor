@@ -1,20 +1,10 @@
-import time
-
 class EyeStrainDetector:
-    def __init__(self):
-        self.EAR_THRESHOLD = 0.22
-        self.STRain_TIME_LIMIT = 2.5   # seconds
-        self.low_ear_start_time = None
+    def __init__(self, ear_limit=0.25):
+        self.ear_limit = ear_limit
+        self.strain_time = 0.0
 
-    def update(self, ear):
-        current_time = time.time()
-
-        if ear < self.EAR_THRESHOLD:
-            if self.low_ear_start_time is None:
-                self.low_ear_start_time = current_time
-            elif (current_time - self.low_ear_start_time) >= self.STRain_TIME_LIMIT:
-                return True   # Eye strain detected
-        else:
-            self.low_ear_start_time = None
-
-        return False
+    def update(self, avg_ear, elapsed_time):
+        # Option 2: time-based accumulation
+        if avg_ear < self.ear_limit:
+            self.strain_time += elapsed_time
+        return round(self.strain_time, 2)

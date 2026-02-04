@@ -1,5 +1,6 @@
 class AttentionAnalyzer:
-    def update(self, face_detected, head_stable):
-        if face_detected and head_stable:
-            return "Attentive"
-        return "Distracted"
+    def __init__(self):
+        pass
+    def update(self, landmarks, head_stable):
+        # Simple: if head is stable → attention good
+        return "High" if head_stable else "Low"
