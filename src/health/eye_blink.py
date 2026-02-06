@@ -10,7 +10,7 @@ def eye_aspect_ratio(landmarks, eye_indices, frame_shape):
     points = [(int(landmarks.landmark[i].x * w),int(landmarks.landmark[i].y * h))
             for i in eye_indices]
 
-    # EAR formula
+    # ---- EAR formula -----
     A = euclidean(points[1], points[5])
     B = euclidean(points[2], points[4])
     C = euclidean(points[0], points[3])
@@ -39,11 +39,11 @@ class BlinkDetector:
         left_ear = eye_aspect_ratio(landmarks, self.left_indices, frame_shape)
         right_ear = eye_aspect_ratio(landmarks, self.right_indices, frame_shape)
 
-            # Latest EAR values store karo
+            # ---- Latest EAR values store karo ----
         self.last_left_ear = left_ear
         self.last_right_ear = right_ear
 
-        # LEFT EYE
+        # ---- LEFT EYE -----
         if left_ear < self.EAR_THRESHOLD:
             if not self.left_closed:
                 self.left_closed = True
@@ -52,7 +52,7 @@ class BlinkDetector:
                 self.left_count += 1
                 self.left_closed = False
 
-        # RIGHT EYE
+        # --- RIGHT EYE ----
         if right_ear < self.EAR_THRESHOLD:
             if not self.right_closed:
                 self.right_closed = True

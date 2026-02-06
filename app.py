@@ -4,7 +4,7 @@ NOTE:• This is a non-medical, research-based system
     • All values are approximate
 """
 # =========================
-# Package Imports
+# ---- Package Imports ----
 # =========================
 import cv2
 import mediapipe as mp
@@ -21,22 +21,22 @@ from src.health.resp_rate import RespirationAnalyzer
 from src.health.facial_color import FacialColorAnalyzer
 from src.health.posture import PostureAnalyzer
 
-# =========================
-# MediaPipe FaceMesh
-# =========================
+# =============================
+# ---- MediaPipe FaceMesh -----
+# =============================
 mp_face_mesh = mp.solutions.face_mesh
 face_mesh = mp_face_mesh.FaceMesh(max_num_faces=1,refine_landmarks=True,
                                 min_detection_confidence=0.5,min_tracking_confidence=0.5)
 # =========================
-# Camera
+# ------ Camera --------
 # =========================
 cap = cv2.VideoCapture(0)
 if not cap.isOpened():
     print("❌ Camera not accessible")
     exit()
-# =========================
-# Initialize Detectors
-# =========================
+# =============================
+# ---- Initialize Detectors ---
+# =============================
 detectors = {
     "blink": BlinkDetector(),
     "eye_strain": EyeStrainDetector(),
@@ -51,36 +51,36 @@ detectors = {
 
 print("✅ Health Monitoring System Started")
 
-# =========================
-# Helper: Draw Label
-# =========================
+# ===========================
+# ---- Helper: Draw Label ---
+# ===========================
 def draw_label(frame, text, x, y, color=(255, 255, 255)):
     cv2.putText(frame, text, (x, y), cv2.FONT_HERSHEY_SIMPLEX,0.55, color, 1, cv2.LINE_AA)
 
-# =========================
-# Helper: Update Metrics
-# =========================
+# ===============================
+# --- Helper: Update Metrics ----
+# ===============================
 def update_metrics(frame, landmarks):
     h, w, _ = frame.shape
     metrics = {}
 
-    # Eye Blink
+    # ---- Eye Blink -----
     metrics["blink"] = detectors["blink"].update(landmarks, frame.shape)
 
-    # Eye Strain (Option 2: time-based)
+    # ----- Eye Strain (Option 2: time-based) -----
     avg_ear = (detectors["blink"].last_left_ear + detectors["blink"].last_right_ear)/2
     metrics["eye_strain"] = detectors["eye_strain"].update(avg_ear, 1/30)
 
-    # Fatigue
+    # ---- Fatigue ----
     metrics["fatigue"] = detectors["fatigue"].update(avg_ear)
 
-    # Motion & Head Stability
+    # ---- Motion & Head Stability ----
     head_stable = detectors["motion"].is_head_stable(landmarks)
 
-    # Attention
+    # ---- Attention----
     metrics["attention"] = detectors["attention"].update(landmarks, head_stable)
 
-    # Phase 3: Heart Rate & Facial Color
+    # ---- Phase 3: Heart Rate & Facial Color ----
     x_min, x_max = int(0.3*w), int(0.7*w)
     y_min, y_max = int(0.35*h), int(0.6*h)
     roi = frame[y_min:y_max, x_min:x_max]
@@ -90,11 +90,11 @@ def update_metrics(frame, landmarks):
     else:
         metrics["heart_rate"] = metrics["facial_color"] = "--"
 
-    # Respiration
+    # ---- Respiration ----
     nose_y = int(landmarks.landmark[1].y * h)
     metrics["respiration"] = detectors["respiration"].update(nose_y)
 
-    # Posture
+    # ---- Posture ----
     nose = (int(landmarks.landmark[1].x*w), int(landmarks.landmark[1].y*h))
     chin = (int(landmarks.landmark[152].x*w), int(landmarks.landmark[152].y*h))
     metrics["posture"] = detectors["posture"].analyze(nose, chin)
@@ -102,7 +102,7 @@ def update_metrics(frame, landmarks):
     return metrics
 
 # =========================
-# Main Loop
+# ----- Main Loop -------
 # =========================
 while True:
     ret, frame = cap.read()
@@ -112,7 +112,7 @@ while True:
     rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     result = face_mesh.process(rgb_frame)
 
-    #  metrics
+    #  --- metrics ----
     metrics = {"blink":"--","eye_strain":"--","fatigue":"--","attention":"--",
             "heart_rate":"--","respiration":"--","facial_color":"--","posture":"--"}
 
@@ -121,7 +121,7 @@ while True:
         metrics = update_metrics(frame, landmarks)
 
     # =========================
-    # UI Overlay
+    # ---- UI Overlay ------
     # =========================
     overlay = frame.copy()
     cv2.rectangle(overlay, (0,0), (380,360), (0,0,0), -1)
@@ -143,7 +143,7 @@ while True:
     if cv2.waitKey(1) & 0xFF == 27:  # ESC
         break
 # =========================
-# Cleanup
+# --- Cleanup ------
 # =========================
 cap.release()
 cv2.destroyAllWindows()

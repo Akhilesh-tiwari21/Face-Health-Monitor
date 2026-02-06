@@ -4,7 +4,7 @@ class EyeStrainDetector:
         self.strain_time = 0.0
 
     def update(self, avg_ear, elapsed_time):
-        # Option 2: time-based accumulation
+        # --- Option 2: time-based accumulation ----
         if avg_ear < self.ear_limit:
             self.strain_time += elapsed_time
         return round(self.strain_time, 2)
